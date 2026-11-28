@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+.vertical-header-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: normal;
+  line-height: 1.25;
+  text-align: left;
+  margin: 0 auto;
+}
+
+html.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #1e293b !important;
+  color: #f1f5f9;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background-color: #0f172a !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .border-slate-100 {
+  border-color: #334155 !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .bg-violet-50,
+html.dark .bg-violet-50\/40,
+html.dark .bg-violet-50\/70,
+html.dark .bg-violet-100 {
+  background-color: rgba(109, 40, 217, 0.2) !important;
+  color: #ddd6fe !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-100 {
+  background-color: rgba(79, 70, 229, 0.2) !important;
+  color: #c7d2fe !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-100 {
+  background-color: rgba(37, 99, 235, 0.2) !important;
+  color: #bfdbfe !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100 {
+  background-color: rgba(5, 150, 105, 0.2) !important;
+  color: #a7f3d0 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-100 {
+  background-color: rgba(217, 119, 6, 0.22) !important;
+  color: #fde68a !important;
+}
+
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: rgba(220, 38, 38, 0.22) !important;
+  color: #fecaca !important;
+}
+
+html.dark .text-violet-800,
+html.dark .text-violet-700,
+html.dark .text-indigo-800,
+html.dark .text-indigo-700 {
+  color: #c4b5fd !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #fde68a !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: #fca5a5 !important;
+}
+
+/* Maarif rubrik resmi renkli hücrelerde koyu metni koru */
+html.dark .bg-\[\#dce6f1\],
+html.dark .bg-\[\#f2dcdb\],
+html.dark .bg-\[\#fff2cc\],
+html.dark .bg-\[\#e2efda\],
+html.dark .bg-\[\#edf7ed\],
+html.dark .bg-\[\#fce4d6\],
+html.dark .bg-\[\#dce6f1\] *,
+html.dark .bg-\[\#f2dcdb\] *,
+html.dark .bg-\[\#fff2cc\] *,
+html.dark .bg-\[\#e2efda\] *,
+html.dark .bg-\[\#edf7ed\] *,
+html.dark .bg-\[\#fce4d6\] * {
+  color: #0f172a !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html.dark body,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  html.dark .bg-white,
+  html.dark .bg-slate-50,
+  html.dark .bg-slate-100 {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  html.dark .text-slate-900,
+  html.dark .text-slate-800,
+  html.dark .text-slate-700,
+  html.dark .text-slate-600 {
+    color: #000000 !important;
+  }
+
+  html.dark .border-slate-200,
+  html.dark .border-slate-300 {
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .print-card {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+}
