@@ -141,6 +141,241 @@ html.dark .bg-\[\#fce4d6\] * {
   color: #0f172a !important;
 }
 
+/* Maarif Birleşik Değerlendirme Tablosu — Ekran Stilleri */
+.maarif-sheet-body {
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.maarif-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.maarif-eval-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.75rem;
+}
+
+.maarif-eval-table th,
+.maarif-eval-table td {
+  border: 1px solid #9eb0c4;
+  vertical-align: middle;
+}
+
+.maarif-eval-table.rubric-collapsed tr.rubric-row {
+  display: none;
+}
+
+.mcol-seq { width: 4.8%; }
+.mcol-no { width: 7.2%; }
+.mcol-name { width: 19.5%; }
+.mcol-crit-0 { width: 9.0%; }
+.mcol-crit-1 { width: 8.5%; }
+.mcol-crit-2 { width: 8.5%; }
+.mcol-crit-3 { width: 9.0%; }
+.mcol-crit-4 { width: 9.0%; }
+.mcol-crit-5 { width: 8.0%; }
+.mcol-total { width: 7.5%; }
+.mcol-actions { width: 9.0%; }
+
+.mhcol-seq { width: 4.0%; }
+.mhcol-no { width: 6.0%; }
+.mhcol-name { width: 16.5%; }
+.mhcol-lvl { width: 12.0%; }
+.mhcol-score { width: 7.0%; }
+.mhcol-actions { width: 6.5%; }
+
+.maarif-eval-table .rubric-header-cell {
+  background: #dce6f1;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 7px 6px;
+  text-align: center;
+}
+
+.maarif-eval-table .rubric-crit-header {
+  background: #dce6f1;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 6px 4px;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.maarif-eval-table .rubric-levels-label {
+  background: #dce6f1;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 11.5px;
+  white-space: pre-line;
+  padding: 6px 4px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.maarif-eval-table .rubric-level-title {
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 6px;
+  text-align: center;
+  color: #0f172a;
+}
+
+.maarif-eval-table .rubric-desc-cell {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #111111;
+  padding: 6px 5px;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.maarif-eval-table .rubric-row-1 td {
+  background: #f2dcdb;
+}
+
+.maarif-eval-table .rubric-row-2 td {
+  background: #fff2cc;
+}
+
+.maarif-eval-table .rubric-row-3 td {
+  background: #e2efda;
+}
+
+.maarif-eval-table .rubric-row-1 .rubric-levels-label {
+  background: #dce6f1;
+}
+
+.maarif-eval-table .rubric-corner-blank {
+  background: #ffffff;
+  border-top: none;
+  border-right: none;
+}
+
+.maarif-eval-table .rubric-corner-blank.no-print {
+  border-left: none;
+}
+
+.maarif-eval-table .holistic-desc-cell {
+  vertical-align: top;
+  text-align: left;
+  padding: 7px 6px;
+  font-size: 11px;
+  line-height: 1.32;
+  color: #111111;
+  overflow-wrap: break-word;
+}
+
+.maarif-eval-table .holistic-bullet-list {
+  list-style-type: disc;
+  margin: 0;
+  padding-left: 14px;
+}
+
+.maarif-eval-table .holistic-bullet-list li {
+  margin-bottom: 3px;
+}
+
+.maarif-eval-table .holistic-bullet-list li:last-child {
+  margin-bottom: 0;
+}
+
+.maarif-eval-table .holistic-lvl-5 { background: #e2efda; }
+.maarif-eval-table .holistic-lvl-4 { background: #edf7ed; }
+.maarif-eval-table .holistic-lvl-3 { background: #fff2cc; }
+.maarif-eval-table .holistic-lvl-2 { background: #fce4d6; }
+.maarif-eval-table .holistic-lvl-1 { background: #f2dcdb; }
+
+.maarif-eval-table thead tr.eval-cols-row th {
+  background: #4f81bd;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 8px 4px;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.maarif-eval-table thead tr.eval-cols-row th.eval-col-name {
+  text-align: left;
+  padding-left: 10px;
+}
+
+.maarif-cell-seq {
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.maarif-cell-no {
+  text-align: center;
+  padding: 6px 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.maarif-cell-name {
+  text-align: left;
+  padding: 6px 10px;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+.maarif-cell-score {
+  text-align: center;
+  padding: 0;
+}
+
+.maarif-cell-total {
+  text-align: center;
+  padding: 0;
+  font-weight: 700;
+}
+
+.maarif-cell-actions {
+  text-align: center;
+  padding: 4px 6px;
+}
+
+.maarif-eval-table .holistic-pick-cell {
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.maarif-print-only {
+  display: none;
+}
+
+html.dark .maarif-eval-table .rubric-header-cell,
+html.dark .maarif-eval-table .rubric-crit-header,
+html.dark .maarif-eval-table .rubric-levels-label,
+html.dark .maarif-eval-table .rubric-level-title,
+html.dark .maarif-eval-table .rubric-desc-cell,
+html.dark .maarif-eval-table .holistic-desc-cell,
+html.dark .maarif-eval-table .holistic-desc-cell * {
+  color: #0f172a !important;
+}
+
+html.dark .maarif-title-banner,
+html.dark .maarif-title-banner h2,
+html.dark .maarif-eval-table thead tr.eval-cols-row th {
+  color: #ffffff !important;
+}
+
+html.dark .maarif-eval-table .rubric-corner-blank {
+  background: #1e293b;
+}
+
+html.dark .maarif-eval-table .eval-row.row-locked {
+  background-color: rgba(30, 41, 59, 0.7);
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -187,5 +422,347 @@ html.dark .bg-\[\#fce4d6\] * {
   @page {
     size: auto;
     margin: 10mm;
+  }
+
+  /* Maarif Değerlendirme Ölçekleri — A4 Dikey Tek Sayfa Yazdırma */
+  body.maarif-print-mode,
+  body.maarif-print-mode * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html:has(body.maarif-print-mode),
+  body.maarif-print-mode {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 9px !important;
+  }
+
+  body.maarif-print-mode .maarif-shell-root,
+  body.maarif-print-mode .maarif-shell-col,
+  body.maarif-print-mode .maarif-root,
+  body.maarif-print-mode .maarif-workspace,
+  body.maarif-print-mode .maarif-main,
+  body.maarif-print-mode .maarif-print-sheet,
+  body.maarif-print-mode .maarif-sheet-body {
+    display: block !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.maarif-print-mode .maarif-screen-only,
+  body.maarif-print-mode col.mcol-actions,
+  body.maarif-print-mode col.mhcol-actions {
+    display: none !important;
+  }
+
+  body.maarif-print-mode .maarif-print-only {
+    display: inline-block !important;
+  }
+
+  body.maarif-print-mode .maarif-title-banner {
+    background-color: #1f497d !important;
+    color: #ffffff !important;
+    border-radius: 0 !important;
+    padding: 5px 8px !important;
+  }
+
+  body.maarif-print-mode .maarif-title-text {
+    color: #ffffff !important;
+    font-size: 11pt !important;
+    line-height: 1.2 !important;
+  }
+
+  body.maarif-print-mode .maarif-table-scroll {
+    overflow: visible !important;
+    border: none !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table {
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table.rubric-collapsed tr.rubric-row {
+    display: table-row !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table th,
+  body.maarif-print-mode .maarif-eval-table td {
+    border-color: #9eb0c4 !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.maarif-print-mode .mcol-seq { width: 5.5% !important; }
+  body.maarif-print-mode .mcol-no { width: 7.5% !important; }
+  body.maarif-print-mode .mcol-name { width: 21.0% !important; }
+  body.maarif-print-mode .mcol-crit-0 { width: 10.0% !important; }
+  body.maarif-print-mode .mcol-crit-1 { width: 9.5% !important; }
+  body.maarif-print-mode .mcol-crit-2 { width: 9.5% !important; }
+  body.maarif-print-mode .mcol-crit-3 { width: 10.0% !important; }
+  body.maarif-print-mode .mcol-crit-4 { width: 10.0% !important; }
+  body.maarif-print-mode .mcol-crit-5 { width: 9.0% !important; }
+  body.maarif-print-mode .mcol-total { width: 8.0% !important; }
+
+  body.maarif-print-mode .mhcol-seq { width: 4.5% !important; }
+  body.maarif-print-mode .mhcol-no { width: 6.5% !important; }
+  body.maarif-print-mode .mhcol-name { width: 17.5% !important; }
+  body.maarif-print-mode .mhcol-lvl { width: 12.7% !important; }
+  body.maarif-print-mode .mhcol-score { width: 8.0% !important; }
+
+  body.maarif-print-mode .maarif-eval-table .holistic-desc-cell {
+    padding: 3px 3px !important;
+    font-size: 6.2pt !important;
+    line-height: 1.15 !important;
+    color: #111111 !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .holistic-bullet-list {
+    padding-left: 10px !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .holistic-bullet-list li {
+    margin-bottom: 1.5px !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-header-cell {
+    background-color: #dce6f1 !important;
+    color: #000000 !important;
+    padding: 3px 3px !important;
+    font-size: 8.5pt !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-crit-header {
+    background-color: #dce6f1 !important;
+    color: #000000 !important;
+    padding: 3px 2px !important;
+    font-size: 7pt !important;
+    line-height: 1.12 !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-levels-label {
+    background-color: #dce6f1 !important;
+    color: #000000 !important;
+    padding: 3px 2px !important;
+    font-size: 7pt !important;
+    line-height: 1.15 !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-level-title {
+    color: #000000 !important;
+    padding: 3px 3px !important;
+    font-size: 7.5pt !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-desc-cell {
+    color: #111111 !important;
+    padding: 3px 2px !important;
+    font-size: 6.3pt !important;
+    line-height: 1.12 !important;
+    word-break: break-word !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-row-1 td {
+    background-color: #f2dcdb !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-row-2 td {
+    background-color: #fff2cc !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-row-3 td {
+    background-color: #e2efda !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-row-1 .rubric-levels-label {
+    background-color: #dce6f1 !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table .holistic-lvl-5 { background-color: #e2efda !important; }
+  body.maarif-print-mode .maarif-eval-table .holistic-lvl-4 { background-color: #edf7ed !important; }
+  body.maarif-print-mode .maarif-eval-table .holistic-lvl-3 { background-color: #fff2cc !important; }
+  body.maarif-print-mode .maarif-eval-table .holistic-lvl-2 { background-color: #fce4d6 !important; }
+  body.maarif-print-mode .maarif-eval-table .holistic-lvl-1 { background-color: #f2dcdb !important; }
+
+  body.maarif-print-mode .maarif-eval-table .rubric-corner-blank {
+    background-color: #ffffff !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table thead tr.eval-cols-row th {
+    background-color: #4f81bd !important;
+    color: #ffffff !important;
+    padding: 4px 2px !important;
+    font-size: 7.3pt !important;
+    line-height: 1.12 !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table thead tr.eval-cols-row th.eval-col-name {
+    padding-left: 4px !important;
+  }
+
+  body.maarif-print-mode .maarif-eval-table tbody td {
+    padding: 0 !important;
+    height: 16px !important;
+    color: #0f172a !important;
+  }
+
+  body.maarif-print-mode .maarif-cell-seq {
+    padding: 1.5px 2px !important;
+    font-size: 7.8pt !important;
+    color: #475569 !important;
+  }
+
+  body.maarif-print-mode .maarif-cell-no {
+    padding: 1.5px 2px !important;
+    font-size: 7.8pt !important;
+  }
+
+  body.maarif-print-mode .maarif-cell-name {
+    padding: 1.5px 4px !important;
+    font-size: 7.8pt !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  body.maarif-print-mode .maarif-print-score {
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    line-height: 16px !important;
+  }
+
+  body.maarif-print-mode .maarif-cell-total {
+    background-color: #fffbeb !important;
+  }
+
+  body.maarif-print-mode .maarif-print-total {
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    color: #1f497d !important;
+    line-height: 16px !important;
+  }
+
+  body.maarif-print-mode .maarif-holistic-mark {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    color: #1f497d !important;
+    line-height: 16px !important;
+  }
+
+  /* 27-35 öğrencili sınıflarda tek A4 dikey sayfaya sığdırma */
+  body.maarif-print-mode .maarif-print-compact .maarif-eval-table .rubric-desc-cell {
+    padding: 2px 2px !important;
+    font-size: 5.8pt !important;
+    line-height: 1.08 !important;
+  }
+
+  body.maarif-print-mode .maarif-print-compact .maarif-eval-table .rubric-level-title,
+  body.maarif-print-mode .maarif-print-compact .maarif-eval-table .rubric-crit-header,
+  body.maarif-print-mode .maarif-print-compact .maarif-eval-table .rubric-levels-label {
+    padding: 2px 2px !important;
+    font-size: 6.6pt !important;
+  }
+
+  body.maarif-print-mode .maarif-print-compact .maarif-eval-table .holistic-desc-cell {
+    padding: 2px 2px !important;
+    font-size: 5.7pt !important;
+    line-height: 1.1 !important;
+  }
+
+  body.maarif-print-mode .maarif-print-compact .maarif-eval-table tbody td {
+    height: 14px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-compact .maarif-cell-seq,
+  body.maarif-print-mode .maarif-print-compact .maarif-cell-no,
+  body.maarif-print-mode .maarif-print-compact .maarif-cell-name {
+    font-size: 7.3pt !important;
+  }
+
+  body.maarif-print-mode .maarif-print-compact .maarif-print-score,
+  body.maarif-print-mode .maarif-print-compact .maarif-print-total {
+    font-size: 7.3pt !important;
+    line-height: 14px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-compact .maarif-holistic-mark {
+    font-size: 8.5pt !important;
+    line-height: 14px !important;
+  }
+
+  /* 36+ öğrencili sınıflarda tek A4 dikey sayfaya sığdırma */
+  body.maarif-print-mode .maarif-print-dense .maarif-title-banner {
+    padding: 3px 6px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-title-text {
+    font-size: 9.5pt !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table .rubric-desc-cell {
+    padding: 1.5px 1.5px !important;
+    font-size: 5.4pt !important;
+    line-height: 1.05 !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table .rubric-level-title,
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table .rubric-crit-header,
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table .rubric-levels-label {
+    padding: 1.5px 1.5px !important;
+    font-size: 6.2pt !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table thead tr.eval-cols-row th {
+    padding: 2.5px 1.5px !important;
+    font-size: 6.8pt !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table .holistic-desc-cell {
+    padding: 1.5px 2px !important;
+    font-size: 5.1pt !important;
+    line-height: 1.04 !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table .holistic-bullet-list li {
+    margin-bottom: 0.5px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-eval-table tbody td {
+    height: 11.5px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-cell-seq,
+  body.maarif-print-mode .maarif-print-dense .maarif-cell-no,
+  body.maarif-print-mode .maarif-print-dense .maarif-cell-name {
+    padding: 1px 2px !important;
+    font-size: 6.6pt !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-cell-name {
+    padding-left: 4px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-print-score,
+  body.maarif-print-mode .maarif-print-dense .maarif-print-total {
+    font-size: 6.6pt !important;
+    line-height: 11.5px !important;
+  }
+
+  body.maarif-print-mode .maarif-print-dense .maarif-holistic-mark {
+    font-size: 7.8pt !important;
+    line-height: 11.5px !important;
   }
 }

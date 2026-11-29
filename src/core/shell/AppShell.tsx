@@ -78,7 +78,7 @@ export const AppShell: React.FC = () => {
     }`;
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="maarif-shell-root flex min-h-screen bg-slate-50 text-slate-900">
       {/* Mobil Arka Plan */}
       {mobileMenuOpen && (
         <div
@@ -186,7 +186,7 @@ export const AppShell: React.FC = () => {
       </aside>
 
       {/* Sağ Ana Sütun */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="maarif-shell-col flex min-w-0 flex-1 flex-col">
         {/* Üst Kontrol Çubuğu */}
         <header className="no-print sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur-sm">
           <div className="flex items-center gap-2">

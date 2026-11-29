@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowDownAZ,
   ArrowUp01,
@@ -22,11 +23,15 @@ import {
 import { env } from '../../config/env';
 import { useWorkspace } from '../../core/context/WorkspaceContext';
 import { incrementStat } from '../../core/db/syncService';
-import type { AnalyticRubric, HolisticRubric, MaarifScaleType } from '../../core/db/types';
+import type { HolisticRubric, MaarifScaleType } from '../../core/db/types';
 import { Modal } from '../../core/ui/Modal';
 import { useToast } from '../../core/ui/ToastProvider';
 import { MaarifSettingsTab } from './components/MaarifSettingsTab';
-import { RubricHeaderCard } from './components/RubricHeaderCard';
+import {
+  MaarifTableColgroup,
+  MaarifTableHead,
+  RubricHeaderCard,
+} from './components/RubricHeaderCard';
 import {
   buildAllClassesWorkbook,
   buildSingleClassWorkbook,
@@ -45,8 +50,13 @@ export const Uygulama2Routes: React.FC = () => {
     sortClassStudents,
   } = useWorkspace();
   const store = useMaarifStore();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const searchQueryRef = useRef(searchQuery);
+  searchQueryRef.current = searchQuery;
+  const restoreSearchRef = useRef<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [addScaleOpen, setAddScaleOpen] = useState(false);
   const [newScaleName, setNewScaleName] = useState('');
@@ -58,11 +68,59 @@ export const Uygulama2Routes: React.FC = () => {
 
   const sidebarCollapsed = Boolean(settings.uiPrefs?.maarifSidebarCollapsed);
   const rubricCollapsed = Boolean(settings.uiPrefs?.rubricCollapsed);
+  const isTableRoute = location.pathname.endsWith('/tablo');
 
   useEffect(() => {
     setTotalDrafts({});
     setValidationError(null);
   }, [store.activeScale?.id, activeClass?.id]);
+
+  useEffect(() => {
+    if (!isTableRoute) {
+      document.body.classList.remove('maarif-print-mode');
+      document.getElementById('maarif-print-page-style')?.remove();
+      return;
+    }
+
+    document.body.classList.add('maarif-print-mode');
+    let styleEl = document.getElementById('maarif-print-page-style') as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'maarif-print-page-style';
+      styleEl.textContent = '@page { size: A4 portrait; margin: 6mm; }';
+      document.head.appendChild(styleEl);
+    }
+
+    return () => {
+      document.body.classList.remove('maarif-print-mode');
+      document.getElementById('maarif-print-page-style')?.remove();
+    };
+  }, [isTableRoute]);
+
+  useEffect(() => {
+    const handleBeforePrint = () => {
+      if (searchQueryRef.current.trim() && restoreSearchRef.current === null) {
+        restoreSearchRef.current = searchQueryRef.current;
+        flushSync(() => {
+          setSearchQuery('');
+        });
+      }
+    };
+    const handleAfterPrint = () => {
+      if (restoreSearchRef.current !== null) {
+        const prev = restoreSearchRef.current;
+        restoreSearchRef.current = null;
+        setSearchQuery(prev);
+      }
+    };
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
+  }, []);
 
   const clearDraftFor = (studentId: string) => {
     setTotalDrafts((prev) => {
@@ -134,8 +192,28 @@ export const Uygulama2Routes: React.FC = () => {
     }
   };
 
+  const studentCount = store.studentRows.length;
+  const printDensityClass =
+    studentCount > 35
+      ? 'maarif-print-dense'
+      : studentCount > 26
+        ? 'maarif-print-compact'
+        : '';
+
+  const handlePrint = async () => {
+    await incrementStat('uygulama2', 'count_print_maarif');
+    if (!isTableRoute) {
+      navigate('/uygulama2/tablo');
+      window.setTimeout(() => {
+        window.print();
+      }, 60);
+      return;
+    }
+    window.print();
+  };
+
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4">
+    <div className="maarif-root mx-auto max-w-[1440px] space-y-4">
       {/* Üst Sekmeler ve Dışa Aktarma Çubuğu */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
         <nav className="flex flex-wrap gap-1.5">
@@ -182,10 +260,7 @@ export const Uygulama2Routes: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={async () => {
-              await incrementStat('uygulama2', 'count_print_maarif');
-              window.print();
-            }}
+            onClick={() => void handlePrint()}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <Printer className="h-3.5 w-3.5" /> Yazdır / PDF
@@ -194,7 +269,7 @@ export const Uygulama2Routes: React.FC = () => {
       </div>
 
       {/* Çalışma Alanı: Sol Ölçek Menüsü + Ana İçerik */}
-      <div className="flex flex-col gap-4 lg:flex-row">
+      <div className="maarif-workspace flex flex-col gap-4 lg:flex-row">
         <aside
           className={`no-print shrink-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs transition-all ${
             sidebarCollapsed ? 'lg:w-16' : 'lg:w-64'
@@ -284,7 +359,7 @@ export const Uygulama2Routes: React.FC = () => {
         </aside>
 
         {/* Ana İçerik */}
-        <div className="min-w-0 flex-1">
+        <div className="maarif-main min-w-0 flex-1">
           <Routes>
             <Route index element={<Navigate to="tablo" replace />} />
 
@@ -292,7 +367,9 @@ export const Uygulama2Routes: React.FC = () => {
             <Route
               path="tablo"
               element={
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 print-card">
+                <div
+                  className={`maarif-print-sheet print-card space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs ${printDensityClass}`.trim()}
+                >
                   {/* Tablo Araç Çubuğu */}
                   <div className="no-print flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -401,148 +478,233 @@ export const Uygulama2Routes: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Rubrik + Başlık */}
-                  <RubricHeaderCard
-                    title={store.activeClassTitle}
-                    scaleType={activeScale.scaleType}
-                    rubric={activeScale.rubricJson}
-                    rubricCollapsed={rubricCollapsed}
-                    onSaveTitle={(t) => {
-                      void store.updateCustomTitle(t);
-                      showToast('Değerlendirme başlığı güncellendi.', 'success');
-                    }}
-                  />
+                  {/* Birleşik Başlık + Rubrik + Öğrenci Puan Tablosu */}
+                  <div className="maarif-sheet-body">
+                    <RubricHeaderCard
+                      title={store.activeClassTitle}
+                      scaleType={activeScale.scaleType}
+                      rubric={activeScale.rubricJson}
+                      rubricCollapsed={rubricCollapsed}
+                      onSaveTitle={(t) => {
+                        void store.updateCustomTitle(t);
+                        showToast('Değerlendirme başlığı güncellendi.', 'success');
+                      }}
+                    />
 
-                  {/* Öğrenci Puan Tablosu */}
-                  <div className="overflow-x-auto border border-[#9eb0c4]">
-                    {activeScale.scaleType === 'analytic_6x3' ? (
-                      (() => {
-                        const ar = activeScale.rubricJson as AnalyticRubric;
-                        return (
-                          <table className="w-full min-w-[780px] border-collapse text-xs">
-                            <thead>
-                              <tr className="bg-[#4f81bd] text-white">
-                                <th className="border border-[#9eb0c4] px-2 py-2 w-12">Sıra No</th>
-                                <th className="border border-[#9eb0c4] px-2 py-2 w-20">Öğrenci No</th>
-                                <th className="border border-[#9eb0c4] px-3 py-2 text-left min-w-[180px]">
-                                  Öğrencinin Adı Soyadı
-                                </th>
-                                {ar.criteria.map((c) => (
-                                  <th key={c.id} className="border border-[#9eb0c4] px-2 py-2 w-24">
-                                    {c.name}
-                                  </th>
-                                ))}
-                                <th className="border border-[#9eb0c4] px-2 py-2 w-24">
-                                  Toplam Puan
-                                </th>
-                                <th className="no-print border border-[#9eb0c4] px-2 py-2 w-28">
-                                  İşlem
-                                </th>
+                    <div className="maarif-table-scroll border-x border-b border-[#9eb0c4]">
+                      <table
+                        className={`maarif-eval-table${rubricCollapsed ? ' rubric-collapsed' : ''}${
+                          activeScale.scaleType === 'holistic_5' ? ' mode-holistic' : ''
+                        }`}
+                      >
+                        <MaarifTableColgroup
+                          scaleType={activeScale.scaleType}
+                          rubric={activeScale.rubricJson}
+                        />
+                        <MaarifTableHead
+                          scaleType={activeScale.scaleType}
+                          rubric={activeScale.rubricJson}
+                        />
+                        {activeScale.scaleType === 'analytic_6x3' ? (
+                          <tbody>
+                            {filteredRows.length === 0 ? (
+                              <tr>
+                                <td colSpan={11} className="py-8 text-center text-slate-400">
+                                  Öğrenci bulunamadı.
+                                </td>
                               </tr>
-                            </thead>
-                            <tbody>
-                              {filteredRows.length === 0 ? (
-                                <tr>
-                                  <td colSpan={11} className="py-8 text-center text-slate-400">
-                                    Öğrenci bulunamadı.
-                                  </td>
-                                </tr>
-                              ) : (
-                                filteredRows.map((row, idx) => {
-                                  const draft = totalDrafts[row.studentId];
-                                  const displayTotal =
-                                    draft !== undefined
-                                      ? draft
-                                      : row.totalSum !== null
-                                        ? String(row.totalSum)
-                                        : '';
-                                  return (
-                                    <tr key={row.studentId} className="hover:bg-slate-50">
-                                      <td className="border border-[#9eb0c4] px-2 py-1.5 text-center">
-                                        {idx + 1}
-                                      </td>
-                                      <td className="border border-[#9eb0c4] px-2 py-1.5 text-center">
-                                        {row.studentNo}
-                                      </td>
-                                      <td className="border border-[#9eb0c4] px-3 py-1.5 font-medium">
-                                        {row.fullName}
-                                      </td>
-                                      {row.scores.map((sc, cIdx) => (
-                                        <td
-                                          key={cIdx}
-                                          className="border border-[#9eb0c4] p-0 text-center"
-                                        >
-                                          <select
-                                            disabled={row.isLocked}
-                                            value={sc ?? ''}
-                                            onChange={(e) => {
-                                              const v = e.target.value
-                                                ? Number(e.target.value)
-                                                : null;
-                                              clearDraftFor(row.studentId);
-                                              void store.setCriterionScore(row.studentId, cIdx, v);
-                                            }}
-                                            className="w-full bg-transparent py-1.5 text-center font-semibold outline-none disabled:bg-slate-100"
-                                          >
-                                            <option value="">-</option>
-                                            <option value="1">1</option>
-                                            <option value="2">2</option>
-                                            <option value="3">3</option>
-                                          </select>
-                                        </td>
-                                      ))}
-                                      <td className="border border-[#9eb0c4] bg-amber-50/60 p-0">
-                                        <input
-                                          type="text"
+                            ) : (
+                              filteredRows.map((row, idx) => {
+                                const draft = totalDrafts[row.studentId];
+                                const displayTotal =
+                                  draft !== undefined
+                                    ? draft
+                                    : row.totalSum !== null
+                                      ? String(row.totalSum)
+                                      : '';
+                                return (
+                                  <tr
+                                    key={row.studentId}
+                                    className={`eval-row${row.isLocked ? ' row-locked' : ''} hover:bg-slate-50`}
+                                  >
+                                    <td className="maarif-cell-seq">{idx + 1}</td>
+                                    <td className="maarif-cell-no">{row.studentNo}</td>
+                                    <td className="maarif-cell-name">{row.fullName}</td>
+                                    {row.scores.map((sc, cIdx) => (
+                                      <td key={cIdx} className="maarif-cell-score">
+                                        <select
                                           disabled={row.isLocked}
-                                          value={displayTotal}
-                                          placeholder="6–18"
-                                          onChange={(e) =>
-                                            setTotalDrafts((p) => ({
-                                              ...p,
-                                              [row.studentId]: e.target.value,
-                                            }))
-                                          }
-                                          onBlur={(e) =>
-                                            void handleTotalCommit(row.studentId, e.target.value)
-                                          }
-                                          onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                              void handleTotalCommit(
-                                                row.studentId,
-                                                (e.target as HTMLInputElement).value
-                                              );
-                                            }
+                                          value={sc ?? ''}
+                                          onChange={(e) => {
+                                            const v = e.target.value
+                                              ? Number(e.target.value)
+                                              : null;
+                                            clearDraftFor(row.studentId);
+                                            void store.setCriterionScore(row.studentId, cIdx, v);
                                           }}
-                                          className="w-full bg-transparent py-1.5 text-center font-bold text-[#1f497d] outline-none disabled:bg-slate-100"
-                                        />
+                                          className="maarif-screen-only w-full bg-transparent py-1.5 text-center font-semibold outline-none disabled:bg-slate-100"
+                                        >
+                                          <option value="">-</option>
+                                          <option value="1">1</option>
+                                          <option value="2">2</option>
+                                          <option value="3">3</option>
+                                        </select>
+                                        <span className="maarif-print-only maarif-print-score">
+                                          {sc ?? ''}
+                                        </span>
                                       </td>
-                                      <td className="no-print border border-[#9eb0c4] px-1.5 py-1 text-center">
+                                    ))}
+                                    <td className="maarif-cell-total bg-amber-50/60">
+                                      <input
+                                        type="text"
+                                        disabled={row.isLocked}
+                                        value={displayTotal}
+                                        placeholder="6–18"
+                                        onChange={(e) =>
+                                          setTotalDrafts((p) => ({
+                                            ...p,
+                                            [row.studentId]: e.target.value,
+                                          }))
+                                        }
+                                        onBlur={(e) =>
+                                          void handleTotalCommit(row.studentId, e.target.value)
+                                        }
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            void handleTotalCommit(
+                                              row.studentId,
+                                              (e.target as HTMLInputElement).value
+                                            );
+                                          }
+                                        }}
+                                        className="maarif-screen-only w-full bg-transparent py-1.5 text-center font-bold text-[#1f497d] outline-none disabled:bg-slate-100"
+                                      />
+                                      <span className="maarif-print-only maarif-print-total">
+                                        {row.totalSum ?? ''}
+                                      </span>
+                                    </td>
+                                    <td className="no-print maarif-cell-actions">
+                                      <div className="flex items-center justify-center gap-1">
+                                        <button
+                                          type="button"
+                                          disabled={row.isLocked || row.totalSum === null}
+                                          onClick={() => {
+                                            clearDraftFor(row.studentId);
+                                            void store.redistributeStudent(row.studentId);
+                                          }}
+                                          title="Yeniden dağıt"
+                                          className="rounded p-1 text-slate-500 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-30"
+                                        >
+                                          <Dices className="h-3.5 w-3.5" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => void store.toggleLock(row.studentId)}
+                                          title={row.isLocked ? 'Kilidi aç' : 'Satırı kilitle'}
+                                          className={`rounded p-1 ${
+                                            row.isLocked
+                                              ? 'bg-amber-100 text-amber-800'
+                                              : 'text-slate-400 hover:bg-slate-100'
+                                          }`}
+                                        >
+                                          {row.isLocked ? (
+                                            <Lock className="h-3.5 w-3.5" />
+                                          ) : (
+                                            <Unlock className="h-3.5 w-3.5" />
+                                          )}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            if (
+                                              !window.confirm(
+                                                `"${row.fullName}" öğrencisini sınıftan silmek istediğinize emin misiniz? Bu işlem Sınav Analizim dahil tüm modüllerdeki kayıtlarını kaldıracaktır.`
+                                              )
+                                            ) {
+                                              return;
+                                            }
+                                            await deleteStudent(row.studentId);
+                                            showToast(`"${row.fullName}" silindi.`, 'info');
+                                          }}
+                                          title="Öğrenciyi sınıftan sil"
+                                          className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                        >
+                                          <Trash2 className="h-3.5 w-3.5" />
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })
+                            )}
+                          </tbody>
+                        ) : (
+                          (() => {
+                            const hr = activeScale.rubricJson as HolisticRubric;
+                            return (
+                              <tbody>
+                                {filteredRows.length === 0 ? (
+                                  <tr>
+                                    <td
+                                      colSpan={hr.levels.length + 5}
+                                      className="py-8 text-center text-slate-400"
+                                    >
+                                      Öğrenci bulunamadı.
+                                    </td>
+                                  </tr>
+                                ) : (
+                                  filteredRows.map((row, idx) => (
+                                    <tr
+                                      key={row.studentId}
+                                      className={`eval-row${row.isLocked ? ' row-locked' : ''} hover:bg-slate-50`}
+                                    >
+                                      <td className="maarif-cell-seq">{idx + 1}</td>
+                                      <td className="maarif-cell-no">{row.studentNo}</td>
+                                      <td className="maarif-cell-name">{row.fullName}</td>
+                                      {hr.levels.map((lvl) => {
+                                        const selected = row.holisticScore === lvl.score;
+                                        return (
+                                          <td key={lvl.score} className="holistic-pick-cell">
+                                            <button
+                                              type="button"
+                                              disabled={row.isLocked}
+                                              onClick={() =>
+                                                void store.setHolisticScore(
+                                                  row.studentId,
+                                                  selected ? null : lvl.score
+                                                )
+                                              }
+                                              className={`maarif-screen-only h-7 w-full rounded font-bold transition ${
+                                                selected
+                                                  ? 'bg-[#1f497d] text-white'
+                                                  : 'bg-slate-50 text-slate-400 hover:bg-slate-200'
+                                              }`}
+                                            >
+                                              {selected ? '✓' : '·'}
+                                            </button>
+                                            <span className="maarif-print-only maarif-holistic-mark">
+                                              {selected ? '✓' : ''}
+                                            </span>
+                                          </td>
+                                        );
+                                      })}
+                                      <td className="maarif-cell-total bg-amber-50/60 font-bold text-[#1f497d]">
+                                        <span className="maarif-screen-only">
+                                          {row.holisticScore ?? '-'}
+                                        </span>
+                                        <span className="maarif-print-only maarif-print-total">
+                                          {row.holisticScore ?? ''}
+                                        </span>
+                                      </td>
+                                      <td className="no-print maarif-cell-actions">
                                         <div className="flex items-center justify-center gap-1">
                                           <button
                                             type="button"
-                                            disabled={row.isLocked || row.totalSum === null}
-                                            onClick={() => {
-                                              clearDraftFor(row.studentId);
-                                              void store.redistributeStudent(row.studentId);
-                                            }}
-                                            title="Yeniden dağıt"
-                                            className="rounded p-1 text-slate-500 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-30"
-                                          >
-                                            <Dices className="h-3.5 w-3.5" />
-                                          </button>
-                                          <button
-                                            type="button"
                                             onClick={() => void store.toggleLock(row.studentId)}
-                                            title={row.isLocked ? 'Kilidi aç' : 'Satırı kilitle'}
-                                            className={`rounded p-1 ${
-                                              row.isLocked
-                                                ? 'bg-amber-100 text-amber-800'
-                                                : 'text-slate-400 hover:bg-slate-100'
-                                            }`}
+                                            className="rounded p-1 text-slate-500 hover:bg-slate-100"
                                           >
                                             {row.isLocked ? (
-                                              <Lock className="h-3.5 w-3.5" />
+                                              <Lock className="h-3.5 w-3.5 text-amber-700" />
                                             ) : (
                                               <Unlock className="h-3.5 w-3.5" />
                                             )}
@@ -561,138 +723,21 @@ export const Uygulama2Routes: React.FC = () => {
                                               showToast(`"${row.fullName}" silindi.`, 'info');
                                             }}
                                             title="Öğrenciyi sınıftan sil"
-                                            className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                            className="rounded p-1 text-slate-400 hover:text-red-600"
                                           >
                                             <Trash2 className="h-3.5 w-3.5" />
                                           </button>
                                         </div>
                                       </td>
                                     </tr>
-                                  );
-                                })
-                              )}
-                            </tbody>
-                          </table>
-                        );
-                      })()
-                    ) : (
-                      (() => {
-                        const hr = activeScale.rubricJson as HolisticRubric;
-                        return (
-                          <table className="w-full min-w-[720px] border-collapse text-xs">
-                            <thead>
-                              <tr className="bg-[#4f81bd] text-white">
-                                <th className="border border-[#9eb0c4] px-2 py-2 w-12">Sıra</th>
-                                <th className="border border-[#9eb0c4] px-2 py-2 w-20">Öğrenci No</th>
-                                <th className="border border-[#9eb0c4] px-3 py-2 text-left min-w-[180px]">
-                                  Öğrencinin Adı Soyadı
-                                </th>
-                                {hr.levels.map((lvl) => (
-                                  <th key={lvl.score} className="border border-[#9eb0c4] px-2 py-2">
-                                    {lvl.label}
-                                  </th>
-                                ))}
-                                <th className="border border-[#9eb0c4] px-2 py-2 w-24">
-                                  {hr.scoreHeader}
-                                </th>
-                                <th className="no-print border border-[#9eb0c4] px-2 py-2 w-20">
-                                  İşlem
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {filteredRows.length === 0 ? (
-                                <tr>
-                                  <td
-                                    colSpan={hr.levels.length + 5}
-                                    className="py-8 text-center text-slate-400"
-                                  >
-                                    Öğrenci bulunamadı.
-                                  </td>
-                                </tr>
-                              ) : (
-                                filteredRows.map((row, idx) => (
-                                  <tr key={row.studentId} className="hover:bg-slate-50">
-                                    <td className="border border-[#9eb0c4] px-2 py-1.5 text-center">
-                                      {idx + 1}
-                                    </td>
-                                    <td className="border border-[#9eb0c4] px-2 py-1.5 text-center">
-                                      {row.studentNo}
-                                    </td>
-                                    <td className="border border-[#9eb0c4] px-3 py-1.5 font-medium">
-                                      {row.fullName}
-                                    </td>
-                                  {hr.levels.map((lvl) => {
-                                    const selected = row.holisticScore === lvl.score;
-                                    return (
-                                      <td
-                                        key={lvl.score}
-                                        className="border border-[#9eb0c4] p-1 text-center"
-                                      >
-                                        <button
-                                          type="button"
-                                          disabled={row.isLocked}
-                                          onClick={() =>
-                                            void store.setHolisticScore(
-                                              row.studentId,
-                                              selected ? null : lvl.score
-                                            )
-                                          }
-                                          className={`h-7 w-full rounded font-bold transition ${
-                                            selected
-                                              ? 'bg-[#1f497d] text-white'
-                                              : 'bg-slate-50 text-slate-400 hover:bg-slate-200'
-                                          }`}
-                                        >
-                                          {selected ? '✓' : '·'}
-                                        </button>
-                                      </td>
-                                    );
-                                  })}
-                                  <td className="border border-[#9eb0c4] bg-amber-50/60 text-center font-bold text-[#1f497d]">
-                                    {row.holisticScore ?? '-'}
-                                  </td>
-                                  <td className="no-print border border-[#9eb0c4] px-1.5 py-1 text-center">
-                                    <div className="flex items-center justify-center gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => void store.toggleLock(row.studentId)}
-                                        className="rounded p-1 text-slate-500 hover:bg-slate-100"
-                                      >
-                                        {row.isLocked ? (
-                                          <Lock className="h-3.5 w-3.5 text-amber-700" />
-                                        ) : (
-                                          <Unlock className="h-3.5 w-3.5" />
-                                        )}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={async () => {
-                                          if (
-                                            !window.confirm(
-                                              `"${row.fullName}" öğrencisini sınıftan silmek istediğinize emin misiniz? Bu işlem Sınav Analizim dahil tüm modüllerdeki kayıtlarını kaldıracaktır.`
-                                            )
-                                          ) {
-                                            return;
-                                          }
-                                          await deleteStudent(row.studentId);
-                                          showToast(`"${row.fullName}" silindi.`, 'info');
-                                        }}
-                                        title="Öğrenciyi sınıftan sil"
-                                        className="rounded p-1 text-slate-400 hover:text-red-600"
-                                      >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              ))
-                              )}
-                            </tbody>
-                          </table>
-                        );
-                      })()
-                    )}
+                                  ))
+                                )}
+                              </tbody>
+                            );
+                          })()
+                        )}
+                      </table>
+                    </div>
                   </div>
 
                   {activeScale.scaleType === 'analytic_6x3' && (
